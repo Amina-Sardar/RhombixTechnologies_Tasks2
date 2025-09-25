@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music stream</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #e9e9e9;
+            --background-color: #121212;
+            --card-background: #1e1e1e;
+            --text-color: #ffffff;
+            --muted-text-color: #b0b0b0;
+            --border-radius: 12px;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 1200px;
+            background: var(--card-background);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ffffff;
+             background: -webkit-linear-gradient(45deg, #4a90e2, #7c5cdd); 
+             -webkit-background-clip: text;  
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-bar {
+            position: relative;
+            width: 300px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 40px 10px 15px;
+            border: 1px solid #333;
+            border-radius: 50px;
+            background: #2a2a2a;
+            color: var(--text-color);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar input::placeholder {
+            color: var(--muted-text-color);
+        }
+
+        .search-bar input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.3);
+        }
+
+        .search-bar .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted-text-color);
+        }
+
+        .player-area {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .current-song {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            background: #2a2a2a;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .current-song img {
+            width: 250px;
+            height: 250px;
+            border-radius: var(--border-radius);
+            object-fit: cover;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            animation: rotateAlbum 20s linear infinite paused;
+        }
+
+        .current-song.playing img {
+            animation-play-state: running;
+        }
+
+        @keyframes rotateAlbum {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .current-song h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .current-song p {
+            font-size: 1rem;
+            color: var(--muted-text-color);
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            gap: 15px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #333;
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--primary-color);
+            border-radius: 5px;
+            transition: width 0.1s linear;
+        }
+
+        .time-labels {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--muted-text-color);
+        }
+
+        .player-buttons {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .player-button {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease, transform 0.2s ease;
+        }
+
+        .player-button:hover {
+            color: var(--primary-color);
+            transform: scale(1.1);
+        }
+
+        #play-pause-btn {
+            background: var(--primary-color);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 2rem;
+            color: var(--text-color);
+            box-shadow: var(--shadow);
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .volume-control span {
+            font-size: 1.2rem;
+            color: var(--muted-text-color);
+        }
+
+        .volume-slider {
+           
+            width: 100px;
+            height: 5px;
+            background: #333;
+            border-radius: 5px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+        }
+
+        .volume-slider::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+        }
+
+        .playlist-area {
+            padding: 24px;
+            background: #1a1a1a;
+            border-radius: var(--border-radius);
+            margin-top: 24px;
+        }
+
+        .category-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .category-btn {
+            background: #2a2a2a;
+            color: var(--muted-text-color);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .category-btn.active, .category-btn:hover {
+            background: var(--primary-color);
+            color: var(--text-color);
+        }
+
+        .playlist {
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-color) #333;
+        }
+
+        .playlist::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .playlist::-webkit-scrollbar-track {
+            background: #333;
+            border-radius: 10px;
+        }
+
+        .playlist::-webkit-scrollbar-thumb {
+            background-color: var(--primary-color);
+            border-radius: 10px;
+            border: 2px solid #333;
+        }
+
+        .song-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            gap: 15px;
+        }
+
+        .song-item:hover, .song-item.active {
+            background: #2a2a2a;
+        }
+
+        .song-item img {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .song-info {
+            flex-grow: 1;
+        }
+
+        .song-info h3 {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .song-info p {
+            font-size: 0.8rem;
+            color: var(--muted-text-color);
+        }
+
+        .song-duration {
+            font-size: 0.8rem;
+            color: var(--muted-text-color);
+        }
+        
+        @media (min-width: 768px) {
+            .container {
+                flex-direction: row;
+            }
+            .main-content {
+                flex: 2;
+            }
+            .playlist-area {
+                flex: 1;
+                margin-top: 0;
+            }
+            .current-song {
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="main-content">
+            <header>
+                <h1>Music Stream</h1>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search for a song or artist...">
+                    <span class="search-icon">&#128269;</span>
+                </div>
+            </header>
+            
+            <div class="player-area">
+                <div class="current-song" id="currentSong">
+                    <img id="albumArt" src="https://placehold.co/250x250/34495e/ffffff?text=Album+Art" alt="Album Art">
+                    <h2 id="songTitle">Select a song</h2>
+                    <p id="songArtist">from the playlist</p>
+                </div>
+
+                <div class="controls">
+                    <div class="progress-bar-container" id="progressBarContainer">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <div class="time-labels">
+                        <span id="currentTime">0:00</span>
+                        <span id="totalTime">0:00</span>
+                    </div>
+
+                    <div class="player-buttons">
+                        <button id="prevBtn" class="player-button">&#9664;&#9664;</button>
+                        <button id="play-pause-btn" class="player-button">&#9654;</button>
+                        <button id="nextBtn" class="player-button">&#9658;&#9658;</button>
+                        <div class="volume-control">
+                            <span class="volume-icon">&#128266;</span>
+                            <input type="range" id="volumeSlider" class="volume-slider" min="0" max="100" value="50">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="playlist-area">
+            <h2>Playlist</h2>
+            <div class="category-selector" id="categorySelector">
+                <button class="category-btn active" data-category="all">All</button>
+                <button class="category-btn" data-category="pop">Pop</button>
+                <button class="category-btn" data-category="rock">Rock</button>
+                <button class="category-btn" data-category="jazz">Jazz</button>
+                <button class="category-btn" data-category="electronic">Electronic</button>
+            </div>
+            <ul class="playlist" id="playlist">
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const songs = [
+            { title: "Sweet Symphony", artist: "Aurora Bloom", duration: "3:45", category: "pop", albumArt: "https://placehold.co/250x250/e8c3b9/4a3f3f?text=Sweet", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+            { title: "Neon Dreams", artist: "Synthwave Soul", duration: "4:12", category: "electronic", albumArt: "https://placehold.co/250x250/b6ccb9/3f4a47?text=Neon", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+            { title: "Midnight Strut", artist: "The Jazz Cats", duration: "2:58", category: "jazz", albumArt: "https://placehold.co/250x250/d2b48c/4a3f3f?text=Midnight", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
+            { title: "Crimson Tide", artist: "Metal Mavericks", duration: "5:20", category: "rock", albumArt: "https://placehold.co/250x250/a84a3c/ffffff?text=Crimson", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" },
+            { title: "Ocean's Embrace", artist: "Lana Waves", duration: "3:30", category: "pop", albumArt: "https://placehold.co/250x250/87ceeb/2c3e50?text=Ocean", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" },
+            { title: "Electric Pulse", artist: "Circuit Breaker", duration: "4:50", category: "electronic", albumArt: "https://placehold.co/250x250/4a90e2/1e1e1e?text=Pulse", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3" },
+            { title: "Urban Rhapsody", artist: "City Blues", duration: "3:15", category: "jazz", albumArt: "https://placehold.co/250x250/f0e68c/4a3f3f?text=Urban", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3" },
+            { title: "Grave of Fireflies", artist: "Deathwish", duration: "4:20", category: "rock", albumArt: "https://placehold.co/250x250/2a2a2a/e9e9e9?text=Fireflies", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" },
+            { title: "Dreamweaver", artist: "Ethereal Echo", duration: "3:55", category: "pop", albumArt: "https://placehold.co/250x250/d3d3d3/555555?text=Dream", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" },
+            { title: "Cosmic Glide", artist: "Astral Journey", duration: "6:00", category: "electronic", albumArt: "https://placehold.co/250x250/404040/ffffff?text=Cosmic", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3" },
+            { title: "Sunset Groove", artist: "Funk Fusion", duration: "3:40", category: "jazz", albumArt: "https://placehold.co/250x250/ffa07a/4a3f3f?text=Sunset", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3" },
+            { title: "Iron Heart", artist: "Steel Legion", duration: "4:45", category: "rock", albumArt: "https://placehold.co/250x250/4a4a4a/ffffff?text=Iron", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3" },
+            { title: "Whispering Wind", artist: "Chloe Serene", duration: "3:10", category: "pop", albumArt: "https://placehold.co/250x250/b0e0e6/2c3e50?text=Wind", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3" },
+            { title: "Future Funk", artist: "Robot Riot", duration: "4:05", category: "electronic", albumArt: "https://placehold.co/250x250/a9a9a9/1e1e1e?text=Funk", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-14.mp3" },
+            { title: "Cafe Rendezvous", artist: "Vintage Vibes", duration: "2:45", category: "jazz", albumArt: "https://placehold.co/250x250/f5deb3/4a3f3f?text=Cafe", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3" },
+            { title: "Volcano", artist: "Stone Giants", duration: "5:05", category: "rock", albumArt: "https://placehold.co/250x250/cd5c5c/ffffff?text=Volcano", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-16.mp3" },
+            { title: "Lost in the Stars", artist: "Luna", duration: "4:00", category: "pop", albumArt: "https://placehold.co/250x250/6a5acd/ffffff?text=Stars", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-17.mp3" },
+            { title: "Cybernetic", artist: "Digital Druid", duration: "3:58", category: "electronic", albumArt: "https://placehold.co/250x250/2f4f4f/ffffff?text=Cyber", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-18.mp3" },
+            { title: "Harlem Nights", artist: "The Swing Kings", duration: "3:25", category: "jazz", albumArt: "https://placehold.co/250x250/f4a460/4a3f3f?text=Harlem", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-19.mp3" },
+            { title: "Black Dog", artist: "Led Zeppelin", duration: "4:54", category: "rock", albumArt: "https://placehold.co/250x250/8b4513/ffffff?text=Black+Dog", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-20.mp3" },
+            { title: "Blinding Lights", artist: "The Weeknd", duration: "3:20", category: "pop", albumArt: "https://placehold.co/250x250/ff4500/ffffff?text=Blinding", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-21.mp3" },
+            { title: "Starboy", artist: "The Weeknd ft. Daft Punk", duration: "3:50", category: "pop", albumArt: "https://placehold.co/250x250/2a2a2a/e9e9e9?text=Starboy", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-22.mp3" },
+            { title: "Shape of You", artist: "Ed Sheeran", duration: "3:53", category: "pop", albumArt: "https://placehold.co/250x250/e9e9e9/2a2a2a?text=Shape+of+You", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-23.mp3" },
+            { title: "Uptown Funk", artist: "Mark Ronson ft. Bruno Mars", duration: "4:30", category: "pop", albumArt: "https://placehold.co/250x250/ffd700/2a2a2a?text=Uptown+Funk", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-24.mp3" },
+            { title: "Someone You Loved", artist: "Lewis Capaldi", duration: "3:02", category: "pop", albumArt: "https://placehold.co/250x250/b0c4de/2a2a2a?text=Someone", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-25.mp3" },
+            { title: "Levitating", artist: "Dua Lipa", duration: "3:23", category: "pop", albumArt: "https://placehold.co/250x250/da70d6/2a2a2a?text=Levitating", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-26.mp3" },
+            { title: "Old Town Road", artist: "Lil Nas X ft. Billy Ray Cyrus", duration: "1:53", category: "pop", albumArt: "https://placehold.co/250x250/8b4513/ffffff?text=Old+Town", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-27.mp3" },
+            { title: "Happier", artist: "Marshmello ft. Bastille", duration: "3:34", category: "pop", albumArt: "https://placehold.co/250x250/f5f5dc/2a2a2a?text=Happier", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-28.mp3" },
+            { title: "Bad Guy", artist: "Billie Eilish", duration: "3:14", category: "pop", albumArt: "https://placehold.co/250x250/000000/ffffff?text=Bad+Guy", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-29.mp3" },
+            { title: "Señorita", artist: "Shawn Mendes & Camila Cabello", duration: "3:10", category: "pop", albumArt: "https://placehold.co/250x250/ff6347/2a2a2a?text=Señorita", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-30.mp3" },
+            { title: "Adore You", artist: "Harry Styles", duration: "3:40", category: "pop", albumArt: "https://placehold.co/250x250/b0e0e6/2a2a2a?text=Adore+You", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-31.mp3" },
+            { title: "Watermelon Sugar", artist: "Harry Styles", duration: "2:54", category: "pop", albumArt: "https://placehold.co/250x250/f08080/2a2a2a?text=Watermelon", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-32.mp3" },
+            { title: "Driver's License", artist: "Olivia Rodrigo", duration: "4:02", category: "pop", albumArt: "https://placehold.co/250x250/6a5acd/ffffff?text=Drivers+License", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-33.mp3" },
+            { title: "Good 4 U", artist: "Olivia Rodrigo", duration: "2:58", category: "pop", albumArt: "https://placehold.co/250x250/00008b/ffffff?text=Good+4+U", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-34.mp3" },
+            { title: "Butter", artist: "BTS", duration: "2:44", category: "pop", albumArt: "https://placehold.co/250x250/f0e68c/2a2a2a?text=Butter", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-35.mp3" },
+            { title: "Dynamite", artist: "BTS", duration: "3:19", category: "pop", albumArt: "https://placehold.co/250x250/ffa500/2a2a2a?text=Dynamite", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-36.mp3" },
+            { title: "Positions", artist: "Ariana Grande", duration: "2:52", category: "pop", albumArt: "https://placehold.co/250x250/c0c0c0/2a2a2a?text=Positions", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-37.mp3" },
+            { title: "Thank U, Next", artist: "Ariana Grande", duration: "3:27", category: "pop", albumArt: "https://placehold.co/250x250/ffc0cb/2a2a2a?text=Thank+U", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-38.mp3" },
+            { title: "WAP", artist: "Cardi B ft. Megan Thee Stallion", duration: "3:03", category: "pop", albumArt: "https://placehold.co/250x250/800080/ffffff?text=WAP", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-39.mp3" },
+            { title: "Savage", artist: "Megan Thee Stallion", duration: "2:35", category: "pop", albumArt: "https://placehold.co/250x250/9acd32/2a2a2a?text=Savage", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-40.mp3" },
+            { title: "Rockstar", artist: "Post Malone ft. 21 Savage", duration: "3:38", category: "pop", albumArt: "https://placehold.co/250x250/b22222/ffffff?text=Rockstar", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-41.mp3" },
+            { title: "Sunflower", artist: "Post Malone & Swae Lee", duration: "2:38", category: "pop", albumArt: "https://placehold.co/250x250/ffdb58/2a2a2a?text=Sunflower", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-42.mp3" },
+            { title: "Stressed Out", artist: "Twenty One Pilots", duration: "3:22", category: "pop", albumArt: "https://placehold.co/250x250/5f9ea0/2a2a2a?text=Stressed+Out", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-43.mp3" },
+            { title: "Heathens", artist: "Twenty One Pilots", duration: "3:15", category: "pop", albumArt: "https://placehold.co/250x250/4682b4/ffffff?text=Heathens", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-44.mp3" },
+            { title: "Believer", artist: "Imagine Dragons", duration: "3:24", category: "pop", albumArt: "https://placehold.co/250x250/483d8b/ffffff?text=Believer", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-45.mp3" },
+            { title: "Thunder", artist: "Imagine Dragons", duration: "3:07", category: "pop", albumArt: "https://placehold.co/250x250/d2691e/ffffff?text=Thunder", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-46.mp3" },
+            { title: "Girls Like You", artist: "Maroon 5 ft. Cardi B", duration: "3:55", category: "pop", albumArt: "https://placehold.co/250x250/b0e0e6/2a2a2a?text=Girls", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-47.mp3" },
+            { title: "Sugar", artist: "Maroon 5", duration: "3:55", category: "pop", albumArt: "https://placehold.co/250x250/f08080/2a2a2a?text=Sugar", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-48.mp3" },
+            { title: "Without Me", artist: "Halsey", duration: "3:21", category: "pop", albumArt: "https://placehold.co/250x250/d3d3d3/555555?text=Without+Me", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-49.mp3" },
+            { title: "Eastside", artist: "Benny Blanco, Halsey & Khalid", duration: "2:54", category: "pop", albumArt: "https://placehold.co/250x250/87ceeb/2a2a2a?text=Eastside", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-50.mp3" },
+            { title: "Don't Start Now", artist: "Dua Lipa", duration: "3:03", category: "pop", albumArt: "https://placehold.co/250x250/4a90e2/1e1e1e?text=Don't+Start", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-51.mp3" },
+            { title: "One Kiss", artist: "Calvin Harris, Dua Lipa", duration: "3:34", category: "pop", albumArt: "https://placehold.co/250x250/8a2be2/ffffff?text=One+Kiss", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-52.mp3" },
+            { title: "Rockabye", artist: "Clean Bandit ft. Sean Paul & Anne-Marie", duration: "4:11", category: "pop", albumArt: "https://placehold.co/250x250/b6ccb9/2a2a2a?text=Rockabye", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-53.mp3" },
+            { title: "Rather Be", artist: "Clean Bandit ft. Jess Glynne", duration: "3:48", category: "pop", albumArt: "https://placehold.co/250x250/f0e68c/2a2a2a?text=Rather+Be", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-54.mp3" },
+            { title: "Shake It Off", artist: "Taylor Swift", duration: "3:39", category: "pop", albumArt: "https://placehold.co/250x250/ff4500/ffffff?text=Shake+It+Off", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-55.mp3" },
+            { title: "Blank Space", artist: "Taylor Swift", duration: "3:51", category: "pop", albumArt: "https://placehold.co/250x250/800000/ffffff?text=Blank+Space", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-56.mp3" },
+            { title: "I Don't Care", artist: "Ed Sheeran & Justin Bieber", duration: "3:39", category: "pop", albumArt: "https://placehold.co/250x250/f5f5dc/2a2a2a?text=I+Don't+Care", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-57.mp3" },
+            { title: "Sorry", artist: "Justin Bieber", duration: "3:20", category: "pop", albumArt: "https://placehold.co/250x250/6495ed/2a2a2a?text=Sorry", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-58.mp3" },
+            { title: "In My Feelings", artist: "Drake", duration: "3:37", category: "pop", albumArt: "https://placehold.co/250x250/2f4f4f/ffffff?text=In+My+Feelings", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-59.mp3" },
+            { title: "God's Plan", artist: "Drake", duration: "3:18", category: "pop", albumArt: "https://placehold.co/250x250/cd5c5c/ffffff?text=God's+Plan", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-60.mp3" },
+            { title: "Achy Breaky Heart", artist: "Billy Ray Cyrus", duration: "3:23", category: "pop", albumArt: "https://placehold.co/250x250/8b4513/ffffff?text=Achy+Breaky", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-61.mp3" },
+            { title: "We Are The Champions", artist: "Queen", duration: "3:01", category: "rock", albumArt: "https://placehold.co/250x250/a9a9a9/1e1e1e?text=Champions", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-62.mp3" },
+            { title: "Bohemian Rhapsody", artist: "Queen", duration: "5:55", category: "rock", albumArt: "https://placehold.co/250x250/696969/ffffff?text=Bohemian", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-63.mp3" },
+            { title: "Stairway to Heaven", artist: "Led Zeppelin", duration: "8:02", category: "rock", albumArt: "https://placehold.co/250x250/2f4f4f/ffffff?text=Stairway", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-64.mp3" },
+            { title: "Hotel California", artist: "Eagles", duration: "6:30", category: "rock", albumArt: "https://placehold.co/250x250/808080/ffffff?text=Hotel", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-65.mp3" },
+            { title: "Sweet Child o' Mine", artist: "Guns N' Roses", duration: "5:56", category: "rock", albumArt: "https://placehold.co/250x250/b22222/ffffff?text=Sweet+Child", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-66.mp3" },
+            { title: "Back in Black", artist: "AC/DC", duration: "4:15", category: "rock", albumArt: "https://placehold.co/250x250/000000/ffffff?text=Back+in+Black", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-67.mp3" },
+            { title: "Another Brick in the Wall", artist: "Pink Floyd", duration: "3:59", category: "rock", albumArt: "https://placehold.co/250x250/8b4513/ffffff?text=Another+Brick", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-68.mp3" },
+            { title: "Smells Like Teen Spirit", artist: "Nirvana", duration: "5:01", category: "rock", albumArt: "https://placehold.co/250x250/d3d3d3/555555?text=Smells+Like", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-69.mp3" },
+            { title: "Seven Nation Army", artist: "The White Stripes", duration: "3:51", category: "rock", albumArt: "https://placehold.co/250x250/c0c0c0/1e1e1e?text=Seven+Nation", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-70.mp3" },
+            { title: "Don't Stop Believin'", artist: "Journey", duration: "4:11", category: "rock", albumArt: "https://placehold.co/250x250/483d8b/ffffff?text=Don't+Stop", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-71.mp3" },
+            { title: "Sweet Emotion", artist: "Aerosmith", duration: "4:34", category: "rock", albumArt: "https://placehold.co/250x250/d2691e/ffffff?text=Sweet+Emotion", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-72.mp3" },
+            { title: "Living on a Prayer", artist: "Bon Jovi", duration: "4:09", category: "rock", albumArt: "https://placehold.co/250x250/8a2be2/ffffff?text=Prayer", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-73.mp3" },
+            { title: "Thunderstruck", artist: "AC/DC", duration: "4:52", category: "rock", albumArt: "https://placehold.co/250x250/2f4f4f/ffffff?text=Thunderstruck", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-74.mp3" },
+            { title: "We Will Rock You", artist: "Queen", duration: "2:02", category: "rock", albumArt: "https://placehold.co/250x250/a9a9a9/1e1e1e?text=We+Will+Rock", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-75.mp3" },
+            { title: "Take Five", artist: "Dave Brubeck Quartet", duration: "5:24", category: "jazz", albumArt: "https://placehold.co/250x250/d2b48c/4a3f3f?text=Take+Five", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-76.mp3" },
+            { title: "So What", artist: "Miles Davis", duration: "9:22", category: "jazz", albumArt: "https://placehold.co/250x250/f0e68c/4a3f3f?text=So+What", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-77.mp3" },
+            { title: "My Favorite Things", artist: "John Coltrane", duration: "13:41", category: "jazz", albumArt: "https://placehold.co/250x250/b6ccb9/3f4a47?text=Favorite+Things", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-78.mp3" },
+            { title: "Fly Me to the Moon", artist: "Frank Sinatra", duration: "2:27", category: "jazz", albumArt: "https://placehold.co/250x250/87ceeb/2c3e50?text=Fly+Me+to", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-79.mp3" },
+            { title: "What a Wonderful World", artist: "Louis Armstrong", duration: "2:17", category: "jazz", albumArt: "https://placehold.co/250x250/2e8b57/ffffff?text=Wonderful+World", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-80.mp3" },
+            { title: "Lullaby of Birdland", artist: "Ella Fitzgerald", duration: "2:52", category: "jazz", albumArt: "https://placehold.co/250x250/f5deb3/4a3f3f?text=Lullaby", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-81.mp3" },
+            { title: "Sing, Sing, Sing", artist: "Benny Goodman", duration: "8:40", category: "jazz", albumArt: "https://placehold.co/250x250/cd5c5c/ffffff?text=Sing+Sing", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-82.mp3" },
+            { title: "Body and Soul", artist: "Coleman Hawkins", duration: "3:00", category: "jazz", albumArt: "https://placehold.co/250x250/d3d3d3/555555?text=Body+and+Soul", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-83.mp3" },
+            { title: "In a Sentimental Mood", artist: "Duke Ellington & John Coltrane", duration: "4:12", category: "jazz", albumArt: "https://placehold.co/250x250/6a5acd/ffffff?text=Sentimental", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-84.mp3" },
+            { title: "Blue in Green", artist: "Miles Davis", duration: "5:27", category: "jazz", albumArt: "https://placehold.co/250x250/00008b/ffffff?text=Blue+in+Green", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-85.mp3" },
+            { title: "Cantina Band", artist: "Figrin D'an and the Modal Nodes", duration: "2:14", category: "jazz", albumArt: "https://placehold.co/250x250/f08080/2a2a2a?text=Cantina", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-86.mp3" },
+            { title: "Giorgio by Moroder", artist: "Daft Punk", duration: "9:04", category: "electronic", albumArt: "https://placehold.co/250x250/2a2a2a/e9e9e9?text=Giorgio", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-87.mp3" },
+            { title: "Around the World", artist: "Daft Punk", duration: "7:09", category: "electronic", albumArt: "https://placehold.co/250x250/a9a9a9/1e1e1e?text=Around", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-88.mp3" },
+            { title: "One More Time", artist: "Daft Punk", duration: "5:20", category: "electronic", albumArt: "https://placehold.co/250x250/c0c0c0/1e1e1e?text=One+More+Time", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-89.mp3" },
+            { title: "Levels", artist: "Avicii", duration: "3:19", category: "electronic", albumArt: "https://placehold.co/250x250/ff4500/ffffff?text=Levels", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-90.mp3" },
+            { title: "Wake Me Up", artist: "Avicii", duration: "4:09", category: "electronic", albumArt: "https://placehold.co/250x250/800000/ffffff?text=Wake+Me+Up", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-91.mp3" },
+            { title: "Faded", artist: "Alan Walker", duration: "3:32", category: "electronic", albumArt: "https://placehold.co/250x250/6495ed/2a2a2a?text=Faded", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-92.mp3" },
+            { title: "Alone", artist: "Marshmello", duration: "3:19", category: "electronic", albumArt: "https://placehold.co/250x250/f5f5dc/2a2a2a?text=Alone", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-93.mp3" },
+            { title: "Ghosts 'n' Stuff", artist: "Deadmau5", duration: "6:10", category: "electronic", albumArt: "https://placehold.co/250x250/000000/ffffff?text=Ghosts", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-94.mp3" },
+            { title: "The Veldt", artist: "Deadmau5 ft. Chris James", duration: "8:41", category: "electronic", albumArt: "https://placehold.co/250x250/8b0000/ffffff?text=The+Veldt", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-95.mp3" },
+            { title: "Symphony", artist: "Clean Bandit ft. Zara Larsson", duration: "3:32", category: "electronic", albumArt: "https://placehold.co/250x250/b0c4de/2a2a2a?text=Symphony", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-96.mp3" },
+            { title: "Rather Be", artist: "Clean Bandit ft. Jess Glynne", duration: "3:48", category: "electronic", albumArt: "https://placehold.co/250x250/da70d6/2a2a2a?text=Rather+Be", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-97.mp3" },
+            { title: "Levels", artist: "Avicii", duration: "3:19", category: "electronic", albumArt: "https://placehold.co/250x250/8a2be2/ffffff?text=Levels", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-98.mp3" },
+            { title: "Wake Me Up", artist: "Avicii", duration: "4:09", category: "electronic", albumArt: "https://placehold.co/250x250/4a90e2/1e1e1e?text=Wake+Me+Up", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-99.mp3" },
+            { title: "Faded", artist: "Alan Walker", duration: "3:32", category: "electronic", albumArt: "https://placehold.co/250x250/2f4f4f/ffffff?text=Faded", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-100.mp3" }
+        ];
+
+        const audio = new Audio();
+        let currentSongIndex = -1;
+        let isPlaying = false;
+        let filteredSongs = [...songs];
+
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progressBarContainer = document.getElementById('progressBarContainer');
+        const currentTimeEl = document.getElementById('currentTime');
+        const totalTimeEl = document.getElementById('totalTime');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const playlistEl = document.getElementById('playlist');
+        const searchInput = document.getElementById('searchInput');
+        const categorySelector = document.getElementById('categorySelector');
+        const currentSongEl = document.getElementById('currentSong');
+        const songTitleEl = document.getElementById('songTitle');
+        const songArtistEl = document.getElementById('songArtist');
+        const albumArtEl = document.getElementById('albumArt');
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        function loadSong(song) {
+            audio.src = song.audio;
+            songTitleEl.textContent = song.title;
+            songArtistEl.textContent = song.artist;
+            albumArtEl.src = song.albumArt;
+            updatePlaylistUI();
+        }
+
+        function playSong() {
+            if (!isPlaying) {
+                audio.play();
+                isPlaying = true;
+                playPauseBtn.innerHTML = '&#10074;&#10074;';
+                currentSongEl.classList.add('playing');
+            } else {
+                audio.pause();
+                isPlaying = false;
+                playPauseBtn.innerHTML = '&#9654;';
+                currentSongEl.classList.remove('playing');
+            }
+        }
+
+        function playNextSong() {
+            currentSongIndex = (currentSongIndex + 1) % filteredSongs.length;
+            loadSong(filteredSongs[currentSongIndex]);
+            playSong();
+        }
+
+        function playPrevSong() {
+            currentSongIndex = (currentSongIndex - 1 + filteredSongs.length) % filteredSongs.length;
+            loadSong(filteredSongs[currentSongIndex]);
+            playSong();
+        }
+
+        function updateProgress() {
+            const { duration, currentTime } = audio;
+            const progressPercent = (currentTime / duration) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+            currentTimeEl.textContent = formatTime(currentTime);
+            if (isNaN(duration)) {
+                totalTimeEl.textContent = '0:00';
+            } else {
+                totalTimeEl.textContent = formatTime(duration);
+            }
+        }
+
+        function setProgress(e) {
+            const width = this.clientWidth;
+            const clickX = e.offsetX;
+            const duration = audio.duration;
+            audio.currentTime = (clickX / width) * duration;
+        }
+
+        function updateVolume(e) {
+            audio.volume = e.target.value / 100;
+        }
+
+        function renderPlaylist(songList) {
+            playlistEl.innerHTML = '';
+            songList.forEach((song, index) => {
+                const li = document.createElement('li');
+                li.classList.add('song-item');
+                li.dataset.index = songs.indexOf(song);
+                li.innerHTML = `
+                    <img src="${song.albumArt}" alt="${song.title} Album Art">
+                    <div class="song-info">
+                        <h3>${song.title}</h3>
+                        <p>${song.artist}</p>
+                    </div>
+                    <span class="song-duration">${song.duration}</span>
+                `;
+                li.addEventListener('click', () => {
+                    currentSongIndex = index;
+                    loadSong(song);
+                    playSong();
+                });
+                playlistEl.appendChild(li);
+            });
+        }
+
+        function updatePlaylistUI() {
+            document.querySelectorAll('.song-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            const activeSong = document.querySelector(`.song-item[data-index="${songs.indexOf(filteredSongs[currentSongIndex])}"]`);
+            if (activeSong) {
+                activeSong.classList.add('active');
+            }
+        }
+
+        function filterSongs(category) {
+            if (category === 'all') {
+                filteredSongs = [...songs];
+            } else {
+                filteredSongs = songs.filter(song => song.category === category);
+            }
+            renderPlaylist(filteredSongs);
+        }
+
+        function searchSongs(query) {
+            const lowerCaseQuery = query.toLowerCase();
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            categoryButtons.forEach(btn => btn.classList.remove('active'));
+            categoryButtons[0].classList.add('active'); 
+            
+            filteredSongs = songs.filter(song =>
+                song.title.toLowerCase().includes(lowerCaseQuery) ||
+                song.artist.toLowerCase().includes(lowerCaseQuery) ||
+                song.category.toLowerCase().includes(lowerCaseQuery)
+            );
+            renderPlaylist(filteredSongs);
+        }
+
+        // Event Listeners
+        playPauseBtn.addEventListener('click', playSong);
+        nextBtn.addEventListener('click', playNextSong);
+        prevBtn.addEventListener('click', playPrevSong);
+        audio.addEventListener('timeupdate', updateProgress);
+        audio.addEventListener('ended', playNextSong);
+        progressBarContainer.addEventListener('click', setProgress);
+        volumeSlider.addEventListener('input', updateVolume);
+        searchInput.addEventListener('input', (e) => searchSongs(e.target.value));
+        categorySelector.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                searchInput.value = '';
+                filterSongs(e.target.dataset.category);
+            }
+        });
+        
+       
+        renderPlaylist(filteredSongs);
+
+        
+        audio.addEventListener('loadedmetadata', () => {
+            totalTimeEl.textContent = formatTime(audio.duration);
+        });
+    </script>
+</body>
+</html>
